@@ -1,0 +1,24 @@
+{
+  "name": "krikbuzz",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "workspaces": ["client"],
+  "scripts": {
+    "dev": "node --watch --env-file-if-exists=.env server/index.js",
+    "dev:client": "npm run dev --workspace=client",
+    "build": "npm run build --workspace=client",
+    "start": "node server/index.js",
+    "migrate": "node --env-file-if-exists=.env server/migrate.js",
+    "admin": "node --env-file-if-exists=.env server/admin.js",
+    "test": "node --test test/*.test.js"
+  },
+  "engines": { "node": ">=22.16.0" },
+  "dependencies": {
+    "bcryptjs": "^3.0.2",
+    "express": "^5.1.0",
+    "jsonwebtoken": "^9.0.2",
+    "pg": "^8.16.0",
+    "ws": "^8.18.2"
+  }
+}
