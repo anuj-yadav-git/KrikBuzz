@@ -19,6 +19,7 @@ test('bucket boundaries, adjacent points and safe commentary validation', () => 
   assert.ok(allowedLines(ball).includes('4 runs scored.'));
   assert.deepEqual(validateLines([{id:'1',line:'6 runs scored.'},{id:'2',line:'4 runs scored.'}], [ball]), []);
   assert.equal(localSafe('Great ball!'), true);
+  assert.equal(localSafe('hii'), true);
   assert.equal(localSafe('I will hurt you'), false);
   assert.equal(templateLine({ runs: 4, extras: 0 }), '4 runs scored.');
   assert.equal(templateLine({ runs: 0, extras: 1, extraType: 'wide' }), 'wide adds 1 run.');
