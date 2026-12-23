@@ -82,6 +82,19 @@ function useLiveMatch() {
 
 function Auth({ user, onUser }) {
   const [open, setOpen] = useState(false);
+  const trigger = useRef(null);
+  function close() {
+    setOpen(false);
+    requestAnimationFrame(() => trigger.current?.focus());
+  }
+  function dialogKeys(event) {
+    if (event.key === 'Escape') { close(); return; }
+    if (event.key !== 'Tab') return;
+    const controls = [...event.currentTarget.querySelectorAll('button:not(:disabled), input:not(:disabled)')];
+    const first = controls[0], last = controls[controls.length - 1];
+    if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last?.focus(); }
+    else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first?.focus(); }
+  }
   const [mode, setMode] = useState('login');
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
@@ -94,7 +107,7 @@ function Auth({ user, onUser }) {
         method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data),
       });
       localStorage.setItem('krikbuzz:session', JSON.stringify(result));
-      onUser(result.user); setOpen(false);
+      onUser(result.user); close();
     } catch (err) { setError(err.message); }
     finally { setBusy(false); }
   }
@@ -102,11 +115,11 @@ function Auth({ user, onUser }) {
     localStorage.removeItem('krikbuzz:session'); onUser(null);
   }}>Sign out</button></div>;
   return <>
-    <button className="outline" onClick={() => setOpen(true)}>Sign in</button>
-    {open && <div className="overlay" onClick={() => setOpen(false)}>
+    <button ref={trigger} className="outline" onClick={() => setOpen(true)}>Sign in</button>
+    {open && <div className="overlay" onClick={close}>
       <section className="dialog" role="dialog" aria-modal="true" aria-labelledby="auth-title"
-        onClick={event => event.stopPropagation()} onKeyDown={event => { if (event.key === 'Escape') setOpen(false); }}>
-        <button className="close" aria-label="Close" onClick={() => setOpen(false)}>×</button>
+        onClick={event => event.stopPropagation()} onKeyDown={dialogKeys}>
+        <button className="close" aria-label="Close" onClick={close}>×</button>
         <h2 id="auth-title">{mode === 'login' ? 'Sign in' : 'Create an account'}</h2>
         <form onSubmit={submit}>
           {mode === 'signup' && <label>Name<input name="name" required maxLength={80} autoFocus /></label>}

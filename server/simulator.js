@@ -45,7 +45,7 @@ export function serializeBall(row) {
 }
 
 export async function produceBall(pool, matchId = 'demo', force = false) {
-  return transaction(pool, async client => {
+  const ball = await transaction(pool, async client => {
     const match = (await client.query(
       `SELECT *, (last_ball_at IS NULL OR last_ball_at <= clock_timestamp() - interval '2.9 seconds') AS due
        FROM matches WHERE id=$1 FOR UPDATE`, [matchId])).rows[0];
@@ -80,4 +80,6 @@ export async function produceBall(pool, matchId = 'demo', force = false) {
     await client.query('UPDATE matches SET last_seq=$2,last_ball_at=clock_timestamp() WHERE id=$1', [matchId, seq]);
     return serializeBall({ ...inserted, score });
   });
+  // Timestamp immediately after COMMIT resolves for live latency measurements.
+  return ball ? { ...ball, committedAt: Date.now() } : null;
 }

@@ -4,7 +4,7 @@ A mobile-first cricket match centre built with React, Vite, Express, PostgreSQL 
 
 ## Status
 
-Days 1 and 2 are implemented. Authentication, simulation, replay, predictions, leaderboard, chat and grounded questions are available. Commentary runs without a provider key. Deployment and the 50-client acceptance test remain for Day 3.
+Days 1–3 implementation and local automated checks are complete. Authentication, simulation, replay, predictions, leaderboard, chat and grounded questions are available. Commentary runs without a provider key. Deployment and public verification remain pending. See [RELEASE.md](RELEASE.md).
 
 ## Local setup
 

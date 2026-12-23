@@ -16,6 +16,9 @@ export function createApp(pool, secret) {
   app.disable('x-powered-by');
   app.use(express.json({ limit: '16kb' }));
   app.get('/api/health', (_req, res) => res.json({ status: 'ok' }));
+  app.get('/api/time', (_req, res) => {
+    res.set('Cache-Control', 'no-store').json({ serverTime: Date.now() });
+  });
   installAuthRoutes(app, pool, secret);
   installFeatures(app, pool, secret, realtime);
   app.get('/api/matches', async (_req, res) => {
