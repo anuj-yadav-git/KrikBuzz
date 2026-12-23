@@ -6,6 +6,7 @@ import { join } from 'node:path';
 import { installAuthRoutes, requireAuth, validateSecret } from './auth.js';
 import { attachRealtime, parseSeq } from './realtime.js';
 import { produceBall, serializeBall } from './simulator.js';
+import { installFeatures } from './features.js';
 
 export function createApp(pool, secret) {
   validateSecret(secret);
@@ -16,6 +17,7 @@ export function createApp(pool, secret) {
   app.use(express.json({ limit: '16kb' }));
   app.get('/api/health', (_req, res) => res.json({ status: 'ok' }));
   installAuthRoutes(app, pool, secret);
+  installFeatures(app, pool, secret, realtime);
   app.get('/api/matches', async (_req, res) => {
     const rows = (await pool.query(`SELECT m.*, b.score FROM matches m
       LEFT JOIN LATERAL (SELECT score FROM balls WHERE match_id=m.id ORDER BY seq DESC LIMIT 1) b ON true
@@ -48,7 +50,8 @@ export function createApp(pool, secret) {
   });
   app.use((error, _req, res, _next) => {
     console.error(error.message);
-    res.status(error.status === 400 ? 400 : 500).json({ error: error.status === 400 ? 'Invalid request' : 'Internal server error' });
+    const status = [400, 404, 409, 422, 429].includes(error.status) ? error.status : 500;
+    res.status(status).json({ error: status === 500 ? 'Internal server error' : error.message });
   });
   return { app, server, realtime };
 }

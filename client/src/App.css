@@ -45,3 +45,11 @@ input{width:100%;background:#0c1523;border:1px solid #405168;color:#fff;padding:
 .primary{background:#ffb65b;color:#162131;font-weight:750}.text-button{background:transparent;color:#ffb65b;padding-left:0}
 [role=alert]{color:#ffb7b7}
 @media(max-width:600px){.shell{padding:0 16px 40px}.topbar{height:62px}main{padding-top:26px}.score-content{padding:19px}.pitch{opacity:.45;width:30%}.feed-heading h2{font-size:22px}.score-top{font-size:9px}.metrics{gap:12px}}
+.tools{margin-top:40px}.tools-heading h2{font-size:27px;margin:7px 0 12px}
+.tool-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:16px}
+.tool-card{background:#131f30;border:1px solid #29384b;border-radius:15px;padding:20px;min-width:0}
+.tool-card h3{margin:0 0 10px}.muted{color:#aab9cb}.tool-card form,.tool-card label{display:grid;gap:9px}
+.tool-card form{margin-top:14px;gap:12px}.tool-card select{background:#0c1523;color:#fff;border:1px solid #405168;padding:10px;border-radius:8px}
+.tool-card p[role=alert],.tool-card p[role=status]{margin-top:12px}
+.chat-list{padding:0;list-style:none;max-height:180px;overflow:auto}.chat-list li{overflow-wrap:anywhere;padding:5px 0}
+@media(max-width:650px){.tool-grid{grid-template-columns:1fr}}

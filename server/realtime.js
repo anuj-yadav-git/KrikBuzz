@@ -63,5 +63,8 @@ export function attachRealtime(server, pool) {
       ws.close(1011, 'Replay failed');
     }
   });
-  return { publish, close: () => { for (const sub of subscribers) sub.ws.terminate(); wss.close(); } };
+  function publishEvent(matchId, event) {
+    for (const sub of subscribers) if (sub.matchId === matchId) send(sub.ws, event);
+  }
+  return { publish, publishEvent, close: () => { for (const sub of subscribers) sub.ws.terminate(); wss.close(); } };
 }

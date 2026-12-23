@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import './App.css';
+import MatchTools from './MatchTools';
 
 async function request(path, options) {
   const response = await fetch(path, options);
@@ -19,6 +20,7 @@ function useLiveMatch() {
   const [balls, setBalls] = useState([]);
   const [status, setStatus] = useState('Connecting');
   const [error, setError] = useState('');
+  const [chat, setChat] = useState([]);
   const cursor = useRef(0);
   useEffect(() => {
     let active = true, socket, retry, delay = 1000;
@@ -29,6 +31,11 @@ function useLiveMatch() {
       socket.onopen = () => { if (active) { setStatus('Live'); setError(''); delay = 1000; } };
       socket.onmessage = event => {
         const ball = JSON.parse(event.data);
+        if (ball.type === 'chat') { setChat(previous => [...previous, ball].slice(-50)); return; }
+        if (ball.type === 'commentary') {
+          setBalls(previous => previous.map(b => b.seq === ball.seq ? { ...b, ...ball } : b));
+          return;
+        }
         if (ball.type !== 'ball' || ball.seq <= cursor.current) return;
         if (ball.seq !== cursor.current + 1) { socket.close(); return; }
         cursor.current = ball.seq;
@@ -70,7 +77,7 @@ function useLiveMatch() {
     void start();
     return () => { active = false; clearTimeout(retry); if (socket) socket.close(); };
   }, []);
-  return { match, balls, status, error };
+  return { match, balls, status, error, chat };
 }
 
 function Auth({ user, onUser }) {
@@ -117,7 +124,7 @@ function Auth({ user, onUser }) {
 }
 
 export default function App() {
-  const { match, balls, status, error } = useLiveMatch();
+  const { match, balls, status, error, chat } = useLiveMatch();
   const [user, setUser] = useState(() => {
     try { return JSON.parse(localStorage.getItem('krikbuzz:session'))?.user ?? null; }
     catch { return null; }
@@ -151,6 +158,7 @@ export default function App() {
           <div><strong>{ball.commentary}</strong><small>Innings {ball.innings} · Over {ball.over + 1} · #{ball.seq}</small></div>
         </li>)}</ol> : <p className="empty">Deliveries will appear here as the match begins.</p>}
       </section>
+      <MatchTools match={match} balls={balls} chat={chat} user={user} />
     </main>
   </div>;
 }

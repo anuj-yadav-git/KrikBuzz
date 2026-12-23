@@ -1,4 +1,6 @@
 import { transaction } from './db.js';
+import { scoreOver } from './features.js';
+import { templateLine } from './groq.js';
 
 export function calculateScore({ innings, team, runs, wickets, legalBalls }) {
   runs = Number(runs);
@@ -58,20 +60,22 @@ export async function produceBall(pool, matchId = 'demo', force = false) {
       [matchId, innings, team]);
     const seq = Number(match.last_seq) + 1;
     const event = deliveryFor(seq);
+    const template = templateLine(event);
     const over = Math.floor(legalBalls / 6);
     const batter = batters[(last?.innings === innings ? (last.score?.wickets ?? 0) : 0) % batters.length];
     const bowler = bowlers[over % bowlers.length];
     const inserted = (await client.query(
       `INSERT INTO balls(match_id,innings,over_number,seq,batter,bowler,runs,extras,extra_type,wicket,legal,commentary,commentary_source)
-       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,'factual') RETURNING *`,
+       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13) RETURNING *`,
       [matchId, innings, over, seq, batter, bowler, event.runs, event.extras, event.extraType,
-        event.wicket, event.legal, factualLine(event)])).rows[0];
+        event.wicket, event.legal, template ?? factualLine(event), template ? 'template' : 'factual'])).rows[0];
     const totals = (await client.query(
       `SELECT COALESCE(sum(runs+extras),0) AS runs, count(*) FILTER (WHERE wicket) AS wickets,
        count(*) FILTER (WHERE legal) AS legal_balls FROM balls WHERE match_id=$1 AND innings=$2`,
       [matchId, innings])).rows[0];
     const score = calculateScore({ innings, team, runs: totals.runs, wickets: totals.wickets, legalBalls: totals.legal_balls });
     await client.query('UPDATE balls SET score=$1 WHERE id=$2', [JSON.stringify(score), inserted.id]);
+    if (score.legalBalls % 6 === 0 && event.legal) await scoreOver(client, matchId, innings, over);
     await client.query('INSERT INTO commentary_jobs(ball_id) VALUES ($1)', [inserted.id]);
     await client.query('UPDATE matches SET last_seq=$2,last_ball_at=clock_timestamp() WHERE id=$1', [matchId, seq]);
     return serializeBall({ ...inserted, score });

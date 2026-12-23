@@ -1,0 +1,7 @@
+{
+  "dot": "Dot ball.",
+  "wicket": "Wicket falls.",
+  "single": "1 run scored.",
+  "runs": "{runs} runs scored.",
+  "extra": "{type} adds {extras} run."
+}
