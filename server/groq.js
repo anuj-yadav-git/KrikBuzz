@@ -11,17 +11,19 @@ export function templateLine(ball) {
 }
 
 export const templates = {
-  dot: ['Dot ball.', 'No runs from the delivery.'],
-  wicket: ['Wicket falls.', 'A wicket on this delivery.'],
-  runs: ['{runs} runs scored.', 'The batter scores {runs}.'],
-  extra: ['{type} adds {extras} run.', '{extras} extra run from a {type}.'],
+  dot: ['Dot ball.', 'No runs from the delivery.', 'A quiet ball, no runs.', 'Nothing added this ball.'],
+  wicket: ['Wicket falls.', 'A wicket on this delivery.', 'Breakthrough! A wicket falls.', 'Gone! A wicket falls.'],
+  runs: ['{runs} runs scored.', 'The batter scores {runs}.', '{runs} runs off the ball.'],
+  extra: ['{type} adds {extras} run.', '{extras} extra run from a {type}.', 'An extra run from a {type}.'],
 };
 export function eventKey(ball) {
-  return ball.wicket ? 'wicket' : ball.extraType ? 'extra' : ball.runs === 0 ? 'dot' : 'runs';
+  return ball.wicket ? 'wicket' : (ball.extraType ?? ball.extra_type) ? 'extra' : ball.runs === 0 ? 'dot' : 'runs';
 }
 export function allowedLines(ball) {
   const key = eventKey(ball);
-  if (key === 'runs' && ball.runs === 1) return ['1 run scored.', 'The batter scores 1.'];
+  if (key === 'runs' && ball.runs === 1) return ['1 run scored.', 'The batter takes a single.', 'A single added.'];
+  if (key === 'runs' && ball.runs === 4) return ['4 runs scored.', 'Four! A boundary for the batter.', 'A boundary brings four runs.', 'Four runs added!'];
+  if (key === 'runs' && ball.runs === 6) return ['6 runs scored.', 'Six! The batter clears the rope.', 'A maximum! Six runs added.', 'Six runs off the ball!'];
   if (key === 'extra' && ball.extras !== 1) return [];
   return templates[key].map(s => s.replaceAll('{runs}', String(ball.runs))
     .replaceAll('{extras}', String(ball.extras)).replaceAll('{type}', (ball.extra_type ?? ball.extraType ?? '').replace('_', '-')));
@@ -53,7 +55,7 @@ async function groq(pool, kind, prompt) {
       method: 'POST', signal: AbortSignal.timeout(8000),
       headers: { Authorization: 'Bearer ' + process.env.GROQ_API_KEY, 'Content-Type': 'application/json' },
       body: JSON.stringify({ model: process.env.GROQ_MODEL || 'llama-3.3-70b-versatile',
-        temperature: 0, response_format: { type: 'json_object' }, messages: [{ role: 'user', content: prompt }] }),
+      temperature: kind === 'commentary' ? 0.6 : 0, response_format: { type: 'json_object' }, messages: [{ role: 'user', content: prompt }] }),
     });
     if (response.status === 429) {
       const seconds = Number(response.headers.get('retry-after')) || 60;
@@ -94,7 +96,7 @@ export function startCommentary(pool, realtime) {
       });
       if (!balls.length) return;
       const choices = balls.map(b => ({ id: String(b.id), allowed: allowedLines(b) }));
-      const result = await groq(pool, 'commentary', 'Choose one allowed line per id. Return JSON {"lines":[{"id":"...","line":"..."}]}. Data: ' + JSON.stringify(choices));
+      const result = await groq(pool, 'commentary', 'Act as a lively cricket commentator. Choose a varied, expressive allowed line per id. Avoid repeating phrasing where possible. Copy an allowed line exactly. Return JSON {"lines":[{"id":"...","line":"..."}]}. Data: ' + JSON.stringify(choices));
       const accepted = new Map(validateLines(result?.lines, balls));
       await transaction(pool, async c => {
         for (const b of balls) {

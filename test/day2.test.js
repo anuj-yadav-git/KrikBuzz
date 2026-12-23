@@ -17,6 +17,9 @@ test('bucket boundaries, adjacent points and safe commentary validation', () => 
   assert.equal(predictionPoints('11+','11+'), 10);
   const ball = { id: '1', runs: 4, extras: 0 };
   assert.ok(allowedLines(ball).includes('4 runs scored.'));
+  assert.ok(allowedLines(ball).includes('Four! A boundary for the batter.'));
+  assert.ok(allowedLines({ runs: 0, extras: 1, extra_type: 'wide' }).includes('wide adds 1 run.'));
+  assert.ok(allowedLines({ runs: 6, extras: 0 }).includes('A maximum! Six runs added.'));
   assert.deepEqual(validateLines([{id:'1',line:'6 runs scored.'},{id:'2',line:'4 runs scored.'}], [ball]), []);
   assert.equal(localSafe('Great ball!'), true);
   assert.equal(localSafe('hii'), true);
