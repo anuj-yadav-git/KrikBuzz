@@ -22,7 +22,19 @@ The server listens on port 3000 by default. If you change `PORT`, update the Vit
 
 ## Accounts
 
-Sign up in the app to create a fan account. To provision an admin, set a unique `ADMIN_EMAIL` and `ADMIN_PASSWORD` in the local environment or private `.env`, then run `npm run admin`. This command can reset an existing account with that email to admin. Remove the admin password from the environment afterward. No shared test credentials are committed.
+Sign up in the app to create a fan account. To provision an admin, set a unique `ADMIN_EMAIL` and `ADMIN_PASSWORD` in the local environment or private `.env`, then run `npm run admin`. This command can reset an existing account with that email to admin. Remove the admin password from the environment afterward. Admin credentials are never included in the repository.
+
+### Local test login
+
+With `DATABASE_URL` pointing to your local PostgreSQL database, run `npm run seed:demo`. Then sign in with:
+
+| Field | Value |
+| --- | --- |
+| Email | `fan-demo@example.com` |
+| Password | `local-fan-demo-2026` |
+| Role | Fan |
+
+The command leaves existing accounts unchanged and refuses non-local databases. These disposable credentials are for local testing only. For the public demo, create a fresh fan account through signup.
 
 ## Tests
 

@@ -11,6 +11,7 @@
     "start": "node server/index.js",
     "migrate": "node --env-file-if-exists=.env server/migrate.js",
     "admin": "node --env-file-if-exists=.env server/admin.js",
+    "seed:demo": "node --env-file-if-exists=.env server/seed-demo.js",
     "test": "node --test test/*.test.js",
     "test:live": "node scripts/live-check.js"
   },
